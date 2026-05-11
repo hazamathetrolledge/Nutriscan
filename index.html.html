@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NutriScan Pro</title>
+<meta name="description" content="Analyseur nutritionnel IA — scannez vos aliments">
+<meta name="theme-color" content="#1D9E75">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NutriScan">
+<link rel="manifest" id="manifestLink">
+<link rel="apple-touch-icon" id="appleIcon">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1D9E75;--green-light:#E1F5EE;--green-mid:#5DCAA5;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --red:#A32D2D;--red-light:#FCEBEB;
+  --blue:#185FA5;--blue-light:#E6F1FB;
+  --gray-light:#F1EFE8;
+  --bg:#FAFAF8;--surface:#FFFFFF;--border:rgba(0,0,0,0.08);
+  --text:#1a1a18;--text-muted:#6b6b67;
+  --radius:16px;--radius-sm:10px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#141412;--surface:#1e1e1c;--border:rgba(255,255,255,0.09);
+  --text:#f0efeb;--text-muted:#9a9994;
+  --green-light:#04342C;--amber-light:#412402;--red-light:#501313;--blue-light:#042C53;--gray-light:#2C2C2A;
+}}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* NAV */
+.app-nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:stretch;position:sticky;top:0;z-index:200}
+.nav-brand{padding:0 1.25rem;display:flex;align-items:center;gap:8px;border-right:1px solid var(--border)}
+.nav-logo{width:32px;height:32px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.nav-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:-0.02em}
+.nav-title span{color:var(--green)}
+.nav-tabs{display:flex;flex:1;overflow-x:auto}
+.nav-tab{padding:0 1rem;height:52px;border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-muted);white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:6px}
+.nav-tab.active{color:var(--green);border-bottom-color:var(--green)}
+.nav-tab:hover:not(.active){color:var(--text)}
+
+/* PAGES */
+.page{display:none;max-width:740px;margin:0 auto;padding:1.5rem}
+.page.active{display:block}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1rem}
+.card-header{padding:.9rem 1.25rem;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.card-body{padding:1.25rem}
+
+/* SCAN TABS */
+.scan-tabs{display:flex;background:var(--gray-light);border-bottom:1px solid var(--border)}
+.stab{flex:1;padding:.7rem;border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-muted);display:flex;align-items:center;justify-content:center;gap:5px;transition:all .2s}
+.stab.active{background:var(--surface);color:var(--green);border-bottom:2px solid var(--green)}
+.tab-panel{display:none;padding:1.25rem}
+.tab-panel.active{display:block}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:2rem 1rem;text-align:center;cursor:pointer;background:var(--gray-light);position:relative;transition:all .2s}
+.upload-zone:hover{border-color:var(--green-mid);background:var(--green-light)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.preview-wrap{display:none;margin-top:1rem;position:relative}
+.preview-wrap img{width:100%;max-height:220px;object-fit:cover;border-radius:var(--radius-sm)}
+.preview-close{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+
+/* INPUTS */
+.inp{width:100%;padding:.65rem 1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--green)}
+.inp-row{display:flex;gap:.5rem}
+.inp-row .inp{flex:1}
+
+/* BUTTONS */
+.btn{padding:.7rem 1.2rem;border:none;border-radius:var(--radius-sm);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--green);color:#fff;width:100%;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-top:.75rem}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--gray-light);color:var(--text)}
+.btn-sm{padding:.4rem .75rem;font-size:12px;border-radius:8px}
+
+/* LOADING */
+.loading{display:none;text-align:center;padding:3rem 1rem}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;margin:0 auto 1rem;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scanAnim{0%,100%{top:20%}50%{top:80%}}
+
+/* RESULTS */
+.food-header-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;gap:12px}
+.food-emoji{font-size:2.2rem}
+.food-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1.3rem;letter-spacing:-.02em}
+.food-portion{font-size:12px;color:var(--text-muted);margin-top:2px}
+.score-badge{margin-left:auto;text-align:center}
+.score-circle{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;border:3px solid;margin:0 auto 3px}
+.sA{color:var(--green);border-color:var(--green);background:var(--green-light)}
+.sB{color:#639922;border-color:#639922;background:#EAF3DE}
+.sC{color:var(--amber);border-color:var(--amber);background:var(--amber-light)}
+.sD{color:#D85A30;border-color:#D85A30;background:#FAECE7}
+.sE{color:var(--red);border-color:var(--red);background:var(--red-light)}
+.score-lbl{font-size:10px;color:var(--text-muted)}
+
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1rem}
+.macro-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.8rem .6rem;text-align:center}
+.macro-val{font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:1px}
+.macro-unit{font-size:10px;color:var(--text-muted)}
+.macro-label{font-size:11px;color:var(--text-muted);margin-top:3px}
+.mc-cal{color:var(--amber)} .mc-pro{color:var(--green)} .mc-glu{color:var(--blue)} .mc-lip{color:#D85A30}
+
+.nutr-row{display:flex;align-items:center;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--border);font-size:13px}
+.nutr-row:last-child{border-bottom:none}
+.nutr-name{color:var(--text-muted);min-width:80px}
+.nutr-bar-wrap{flex:1;margin:0 .75rem;height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.nutr-bar{height:100%;border-radius:4px;transition:width .6s ease}
+.nutr-val{font-weight:500;min-width:40px;text-align:right}
+
+.vit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.vit-pill{background:var(--gray-light);border-radius:8px;padding:.5rem .7rem;font-size:12px;display:flex;align-items:center;justify-content:space-between}
+.vit-pct{font-weight:600;color:var(--green);font-size:11px}
+
+.toxin-row{display:flex;align-items:flex-start;gap:9px;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.toxin-row:last-child{border-bottom:none}
+.tdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.dg{background:var(--green)} .da{background:var(--amber)} .dr{background:var(--red)}
+.toxin-name{font-weight:500;font-size:13px;margin-bottom:1px}
+.toxin-desc{font-size:12px;color:var(--text-muted);line-height:1.5}
+
+.risk-row{display:flex;gap:10px;align-items:flex-start;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.risk-row:last-child{border-bottom:none}
+.rlvl{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.04em;padding:2px 6px;border-radius:4px;margin-bottom:2px}
+.rl{background:var(--green-light);color:var(--green)} .rm{background:var(--amber-light);color:var(--amber)} .rh{background:var(--red-light);color:var(--red)}
+.risk-title{font-size:13px;font-weight:500}
+.risk-desc{font-size:12px;color:var(--text-muted);line-height:1.5;margin-top:1px}
+
+.conseils-list{list-style:none}
+.conseils-list li{padding:.5rem 0;border-bottom:1px solid var(--border);font-size:13px;display:flex;gap:7px;line-height:1.55}
+.conseils-list li:last-child{border-bottom:none}
+.cbullet{color:var(--green);font-weight:700;flex-shrink:0}
+
+/* ADD TO JOURNAL BTN */
+.add-journal-bar{display:flex;gap:.5rem;margin-bottom:1.5rem}
+.meal-select{flex:1;padding:.65rem 1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none}
+.qty-input{width:80px;padding:.65rem .75rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;text-align:center}
+
+/* JOURNAL PAGE */
+.date-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.date-nav button{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .9rem;cursor:pointer;color:var(--text);font-size:18px}
+.date-label{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+
+.objectives-bar{margin-bottom:1rem}
+.obj-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem;font-size:13px}
+.obj-label{min-width:80px;color:var(--text-muted)}
+.obj-track{flex:1;height:8px;background:var(--border);border-radius:8px;overflow:hidden}
+.obj-fill{height:100%;border-radius:8px;transition:width .5s ease}
+.obj-nums{min-width:90px;text-align:right;font-size:12px;color:var(--text-muted)}
+.obj-over{color:var(--red)}
+
+.meal-section{margin-bottom:1rem}
+.meal-title{font-size:12px;font-weight:600;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:.5rem;display:flex;align-items:center;gap:6px}
+.journal-entry{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.75rem 1rem;margin-bottom:.4rem;display:flex;align-items:center;gap:10px}
+.je-emoji{font-size:1.4rem}
+.je-name{font-size:14px;font-weight:500;flex:1}
+.je-meta{font-size:12px;color:var(--text-muted)}
+.je-cal{font-size:13px;font-weight:600;color:var(--amber);min-width:55px;text-align:right}
+.je-del{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:2px 4px;border-radius:4px}
+.je-del:hover{background:var(--red-light);color:var(--red)}
+
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text-muted);font-size:14px}
+.empty-icon{font-size:2.5rem;margin-bottom:.5rem}
+
+/* OBJECTIVES PAGE */
+.obj-form{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-label{font-size:12px;font-weight:500;color:var(--text-muted)}
+
+/* HISTORY PAGE */
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.9rem 1.1rem;margin-bottom:.6rem;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .2s}
+.hist-item:hover{border-color:var(--green-mid)}
+.hist-emoji{font-size:1.5rem}
+.hist-info{flex:1}
+.hist-name{font-size:14px;font-weight:500}
+.hist-date{font-size:11px;color:var(--text-muted);margin-top:1px}
+.hist-score{font-size:12px;font-weight:700}
+
+/* COMPARE PAGE */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.compare-slot{border:1px dashed var(--border);border-radius:var(--radius);padding:1rem;text-align:center;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem}
+.compare-slot.filled{border-style:solid;text-align:left;align-items:flex-start;justify-content:flex-start}
+.cslot-emoji{font-size:2rem}
+.cslot-name{font-size:14px;font-weight:600}
+.cslot-sub{font-size:11px;color:var(--text-muted)}
+.cslot-clear{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:13px;margin-top:.25rem}
+
+.compare-table{width:100%;border-collapse:collapse;font-size:13px}
+.compare-table th{font-weight:500;color:var(--text-muted);text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--border);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.compare-table td{padding:.5rem .75rem;border-bottom:1px solid var(--border)}
+.compare-table tr:last-child td{border-bottom:none}
+.winner{font-weight:600;color:var(--green)}
+.loser{color:var(--red)}
+
+/* SUMMARY TOTALS */
+.totals-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem}
+.total-card{background:var(--gray-light);border-radius:var(--radius-sm);padding:.7rem .6rem;text-align:center}
+.total-val{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+.total-label{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+@media(max-width:500px){
+  .macro-grid,.totals-grid{grid-template-columns:repeat(2,1fr)}
+  .vit-grid{grid-template-columns:repeat(2,1fr)}
+  .compare-grid{grid-template-columns:1fr}
+  .obj-form{grid-template-columns:1fr}
+  .nav-tab span.tab-label{display:none}
+}
+
+/* PWA INSTALL BANNER */
+.pwa-banner{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:1rem 1.25rem;z-index:999;box-shadow:0 -4px 20px rgba(0,0,0,.1)}
+.pwa-banner-inner{display:flex;align-items:center;gap:12px;max-width:740px;margin:0 auto}
+.pwa-banner-icon{width:44px;height:44px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.pwa-banner-text{flex:1}
+.pwa-banner-title{font-weight:600;font-size:14px;margin-bottom:2px}
+.pwa-banner-sub{font-size:12px;color:var(--text-muted)}
+.pwa-banner-btns{display:flex;gap:.5rem;flex-shrink:0}
+.pwa-install-btn{background:var(--green);color:#fff;border:none;border-radius:8px;padding:.5rem .9rem;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pwa-dismiss-btn{background:transparent;color:var(--text-muted);border:1px solid var(--border);border-radius:8px;padding:.5rem .75rem;font-size:13px;cursor:pointer}
+/* iOS install instructions */
+.ios-guide{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:1.25rem;z-index:999;box-shadow:0 -4px 20px rgba(0,0,0,.12)}
+.ios-guide-inner{max-width:740px;margin:0 auto}
+.ios-guide-title{font-weight:700;font-size:15px;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between}
+.ios-steps{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.ios-steps li{font-size:13px;display:flex;align-items:center;gap:10px;color:var(--text)}
+.ios-steps .step-num{width:24px;height:24px;background:var(--green);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+/* safe area for PWA */
+body{padding-bottom:env(safe-area-inset-bottom)}
+.app-nav{padding-top:env(safe-area-inset-top)}
+</style>
+</head>
+<body>
+
+<nav class="app-nav">
+  <div class="nav-brand">
+    <div class="nav-logo">🥦</div>
+    <div class="nav-title">Nutri<span>Scan</span></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goPage('scan')">🔬 <span class="tab-label">Scanner</span></button>
+    <button class="nav-tab" onclick="goPage('journal')">📓 <span class="tab-label">Journal</span></button>
+    <button class="nav-tab" onclick="goPage('compare')">⚖️ <span class="tab-label">Comparer</span></button>
+    <button class="nav-tab" onclick="goPage('history')">🕐 <span class="tab-label">Historique</span></button>
+    <button class="nav-tab" onclick="goPage('objectives')">🎯 <span class="tab-label">Objectifs</span></button>
+  </div>
+</nav>
+
+<!-- ===== SCAN PAGE ===== -->
+<div class="page active" id="page-scan">
+
+  <div class="card" id="scanCard">
+    <div class="scan-tabs">
+      <button class="stab active" onclick="switchScanTab('photo')" id="stab-photo">📷 Photo</button>
+      <button class="stab" onclick="switchScanTab('barcode')" id="stab-barcode">📊 Code-barres</button>
+      <button class="stab" onclick="switchScanTab('text')" id="stab-text">🔍 Texte</button>
+    </div>
+    <div class="tab-panel active" id="spanel-photo">
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" accept="image/*" id="photoInput" onchange="handlePhoto(event)">
+        <div style="font-size:2rem;margin-bottom:.5rem">🍽️</div>
+        <div style="font-weight:600;margin-bottom:.25rem">Photographiez votre aliment</div>
+        <div style="font-size:13px;color:var(--text-muted)">Cliquez ou glissez une image</div>
+      </div>
+      <div class="preview-wrap" id="previewWrap">
+        <img id="previewImg" src="" alt="">
+        <button class="preview-close" onclick="clearPhoto()">✕</button>
+      </div>
+      <button class="btn btn-primary" id="analysePhotoBtn" onclick="analyseFromPhoto()" disabled>🔬 Analyser la photo</button>
+    </div>
+    <div class="tab-panel" id="spanel-barcode">
+      <div id="cameraSection">
+        <div id="cameraPreviewWrap" style="display:none;position:relative;border-radius:var(--radius-sm);overflow:hidden;background:#000;margin-bottom:.75rem">
+          <video id="cameraVideo" style="width:100%;display:block;max-height:260px;object-fit:cover" playsinline muted></video>
+          <div id="scanLine" style="position:absolute;left:10%;right:10%;height:2px;background:var(--green);top:50%;animation:scanAnim 2s ease-in-out infinite"></div>
+          <div style="position:absolute;inset:0;border:2px solid rgba(29,158,117,.5);border-radius:var(--radius-sm);pointer-events:none"></div>
+          <button onclick="stopCamera()" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center">&#x2715;</button>
+          <div id="cameraStatus" style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#fff;background:rgba(0,0,0,.4);padding:4px">Pointez vers le code-barres...</div>
+        </div>
+        <button class="btn btn-primary" id="startCameraBtn" onclick="startCamera()" style="margin-bottom:.75rem">
+          &#x1F4F7; Scanner avec la camera
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+        <span style="font-size:12px;color:var(--text-muted)">ou saisir manuellement</span>
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+      </div>
+      <div class="inp-row" style="margin-bottom:.5rem">
+        <input class="inp" id="barcodeInput" placeholder="Ex: 3017620422003" maxlength="14">
+      </div>
+      <button class="btn btn-primary" onclick="analyseFromBarcode()">&#x1F52C; Analyser ce produit</button>
+    </div>
+    <div class="tab-panel" id="spanel-text">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:.75rem;line-height:1.6">Tapez le nom d'un aliment ou d'un plat.</p>
+      <div class="inp-row"><input class="inp" id="foodTextInput" placeholder="Ex: poulet grillé, avocat, pizza…" onkeydown="if(event.key==='Enter')analyseFromText()"></div>
+      <button class="btn btn-primary" onclick="analyseFromText()">🔬 Analyser cet aliment</button>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div style="font-size:13px;color:var(--text-muted)" id="loadingText">Analyse en cours…</div>
+  </div>
+
+  <div id="scanResults" style="display:none"></div>
+</div>
+
+<!-- ===== JOURNAL PAGE ===== -->
+<div class="page" id="page-journal">
+  <div class="date-nav">
+    <button onclick="changeDay(-1)">‹</button>
+    <div class="date-label" id="journalDateLabel"></div>
+    <button onclick="changeDay(1)">›</button>
+  </div>
+
+  <!-- Objectifs du jour -->
+  <div class="card">
+    <div class="card-header">🎯 Apports du jour vs objectifs</div>
+    <div class="card-body" id="objBars"></div>
+  </div>
+
+  <!-- Totaux -->
+  <div class="totals-grid" id="dailyTotals"></div>
+
+  <!-- Repas -->
+  <div id="journalMeals"></div>
+</div>
+
+<!-- ===== COMPARE PAGE ===== -->
+<div class="page" id="page-compare">
+  <div class="compare-grid">
+    <div class="compare-slot" id="cslot-A" onclick="pickCompare('A')">
+      <div style="font-size:2rem">🍽️</div>
+      <div style="font-size:13px;color:var(--text-muted)">Cliquez pour choisir</div>
+      <div style="font-size:11px;color:var(--text-muted)">aliment A</div>
+    </div>
+    <div class="compare-slot" id="cslot-B" onclick="pickCompare('B')">
+      <div style="font-size:2rem">🍽️</div>
+      <div style="font-size:13px;color:var(--text-muted)">Cliquez pour choisir</div>
+      <div style="font-size:11px;color:var(--text-muted)">aliment B</div>
+    </div>
+  </div>
+  <div id="compareResults"></div>
+</div>
+
+<!-- ===== HISTORY PAGE ===== -->
+<div class="page" id="page-history">
+  <div id="historyList"></div>
+</div>
+
+<!-- ===== OBJECTIVES PAGE ===== -->
+<div class="page" id="page-objectives">
+  <div class="card">
+    <div class="card-header">🎯 Mes objectifs journaliers</div>
+    <div class="card-body">
+      <div class="obj-form">
+        <div class="form-group">
+          <label class="form-label">Calories (kcal)</label>
+          <input class="inp" type="number" id="obj-cal" placeholder="2000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Protéines (g)</label>
+          <input class="inp" type="number" id="obj-pro" placeholder="60">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Glucides (g)</label>
+          <input class="inp" type="number" id="obj-glu" placeholder="250">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lipides (g)</label>
+          <input class="inp" type="number" id="obj-lip" placeholder="70">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fibres (g)</label>
+          <input class="inp" type="number" id="obj-fib" placeholder="30">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sel (g)</label>
+          <input class="inp" type="number" id="obj-sel" placeholder="6">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveObjectives()" style="margin-top:1rem">💾 Enregistrer les objectifs</button>
+    </div>
+  </div>
+  <div id="obj-saved-msg" style="display:none;text-align:center;color:var(--green);font-size:14px;padding:.5rem">✓ Objectifs enregistrés !</div>
+</div>
+
+<!-- COMPARE PICKER MODAL -->
+<div id="compareModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-start;justify-content:center;padding-top:60px">
+  <div style="background:var(--surface);border-radius:var(--radius);width:min(480px,95vw);max-height:80vh;overflow-y:auto">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-family:'Syne',sans-serif;font-weight:700">Choisir un aliment</span>
+      <button onclick="closeCompareModal()" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-muted)">✕</button>
+    </div>
+    <div style="padding:1rem">
+      <div class="inp-row" style="margin-bottom:1rem">
+        <input class="inp" id="compareSearch" placeholder="Ou tapez un nouvel aliment…" onkeydown="if(event.key==='Enter')analyseForCompare()">
+        <button class="btn btn-primary" style="margin:0;width:auto" onclick="analyseForCompare()">Analyser</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:.5rem">Depuis l'historique :</div>
+      <div id="compareHistPicker"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  objectives: {cal:2000,pro:60,glu:250,lip:70,fib:30,sel:6},
+  history: [],
+  journal: {},
+  compareA: null,
+  compareB: null
+};
+let currentDay = todayKey();
+let photoBase64 = null;
+let currentResult = null;
+let comparePicking = null;
+
+function todayKey() {
+  return new Date().toISOString().slice(0,10);
+}
+
+// ===== STORAGE (in-memory only, no localStorage) =====
+function saveState() { /* in-memory only */ }
+
+// ===== NAV =====
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'journal') renderJournal();
+  if (id === 'history') renderHistory();
+  if (id === 'objectives') loadObjectivesForm();
+  if (id === 'compare') renderCompare();
+}
+
+// ===== SCAN TAB =====
+function switchScanTab(tab) {
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('stab-' + tab).classList.add('active');
+  document.getElementById('spanel-' + tab).classList.add('active');
+}
+
+function handlePhoto(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    photoBase64 = ev.target.result.split(',')[1];
+    document.getElementById('previewImg').src = ev.target.result;
+    document.getElementById('previewWrap').style.display = 'block';
+    document.getElementById('analysePhotoBtn').disabled = false;
+  };
+  r.readAsDataURL(file);
+}
+function clearPhoto() {
+  photoBase64 = null;
+  document.getElementById('previewWrap').style.display = 'none';
+  document.getElementById('analysePhotoBtn').disabled = true;
+  document.getElementById('photoInput').value = '';
+}
+
+function showLoading(msg) {
+  document.getElementById('scanCard').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('loadingText').textContent = msg || 'Analyse en cours…';
+  document.getElementById('scanResults').style.display = 'none';
+}
+function hideLoading() { document.getElementById('loading').style.display = 'none'; }
+
+// ===== CLAUDE API =====
+const SYSTEM_PROMPT = `Tu es un expert en nutrition et sécurité alimentaire. Analyse l'aliment et réponds UNIQUEMENT en JSON valide, sans markdown ni texte autour.
+Format exact:
+{"nom":"...","emoji":"...","portion":"100g","score_sante":"A",
+"macros":{"calories":0,"proteines":0,"glucides":0,"lipides":0,"fibres":0,"sel":0},
+"vitamines":[{"nom":"Vitamine C","quantite":"45mg","apport_journalier_pct":50}],
+"mineraux":[{"nom":"Calcium","quantite":"120mg","apport_journalier_pct":15}],
+"toxines":[{"nom":"...","niveau":"faible","description":"..."}],
+"risques":[{"titre":"...","niveau":"faible","description":"..."}],
+"conseils":["conseil 1","conseil 2","conseil 3"]}
+score_sante: A B C D ou E (Nutri-Score). niveau: faible modéré élevé. Sois précis sur les toxines (additifs, pesticides, acrylamide si pertinents).`;
+
+async function callClaude(messages) {
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1800,system:SYSTEM_PROMPT,messages})
+  });
+  if (!resp.ok) throw new Error('Erreur API ' + resp.status);
+  const data = await resp.json();
+  const text = data.content.map(b=>b.text||'').join('');
+  return JSON.parse(text.replace(/```json|```/g,'').trim());
+}
+
+async function analyseFromPhoto() {
+  if (!photoBase64) return;
+  showLoading('Reconnaissance de l\'aliment…');
+  try {
+    const d = await callClaude([{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:'image/jpeg',data:photoBase64}},
+      {type:'text',text:'Identifie cet aliment depuis la photo et donne l\'analyse nutritionnelle complète.'}
+    ]}]);
+    finalizeResult(d);
+  } catch(e) { showScanError(e.message); }
+}
+async function analyseFromBarcode() {
+  const code = document.getElementById('barcodeInput').value.trim();
+  if (!code) return;
+  showLoading('Recherche du produit…');
+  try {
+    const d = await callClaude([{role:'user',content:`Code-barres: ${code}. Identifie le produit et donne son analyse nutritionnelle complète.`}]);
+    finalizeResult(d);
+  } catch(e) { showScanError(e.message); }
+}
+async function analyseFromText() {
+  const food = document.getElementById('foodTextInput').value.trim();
+  if (!food) return;
+  showLoading(`Analyse de "${food}"…`);
+  try {
+    const d = await callClaude([{role:'user',content:`Aliment: "${food}". Donne l'analyse nutritionnelle complète.`}]);
+    finalizeResult(d);
+  } catch(e) { showScanError(e.message); }
+}
+
+function finalizeResult(d) {
+  hideLoading();
+  currentResult = {...d, analysedAt: new Date().toISOString()};
+  // add to history
+  state.history.unshift(currentResult);
+  if (state.history.length > 50) state.history.pop();
+  showScanResults(currentResult);
+}
+
+function showScanError(msg) {
+  hideLoading();
+  document.getElementById('scanCard').style.display = 'block';
+  document.getElementById('scanResults').style.display = 'block';
+  document.getElementById('scanResults').innerHTML = `<div style="background:var(--red-light);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;text-align:center;color:var(--red);margin-bottom:1rem"><div style="font-size:2rem;margin-bottom:.5rem">⚠️</div><div style="font-weight:600">${msg}</div></div>`;
+}
+
+function showScanResults(d) {
+  document.getElementById('scanCard').style.display = 'none';
+  document.getElementById('scanResults').style.display = 'block';
+  const m = d.macros||{};
+  const sc = d.score_sante||'C';
+  document.getElementById('scanResults').innerHTML = `
+    <div class="food-header-card">
+      <div class="food-emoji">${d.emoji||'🍽️'}</div>
+      <div><div class="food-name">${d.nom||'Aliment'}</div><div class="food-portion">Pour ${d.portion||'100g'}</div></div>
+      <div class="score-badge"><div class="score-circle s${sc}">${sc}</div><div class="score-lbl">Nutri-Score</div></div>
+    </div>
+    <div class="macro-grid">
+      <div class="macro-card"><div class="macro-val mc-cal">${Math.round(m.calories||0)}</div><div class="macro-unit">kcal</div><div class="macro-label">Calories</div></div>
+      <div class="macro-card"><div class="macro-val mc-pro">${+(m.proteines||0)}g</div><div class="macro-unit">protéines</div><div class="macro-label">Protéines</div></div>
+      <div class="macro-card"><div class="macro-val mc-glu">${+(m.glucides||0)}g</div><div class="macro-unit">glucides</div><div class="macro-label">Glucides</div></div>
+      <div class="macro-card"><div class="macro-val mc-lip">${+(m.lipides||0)}g</div><div class="macro-unit">lipides</div><div class="macro-label">Lipides</div></div>
+    </div>
+    ${nutrRowsHTML(m)}
+    ${vitMinerHTML(d)}
+    ${toxinesHTML(d.toxines)}
+    ${risquesHTML(d.risques)}
+    ${conseilsHTML(d.conseils)}
+    <div class="add-journal-bar">
+      <select class="meal-select" id="mealSelect">
+        <option value="Petit-déjeuner">🌅 Petit-déjeuner</option>
+        <option value="Déjeuner" selected>☀️ Déjeuner</option>
+        <option value="Dîner">🌙 Dîner</option>
+        <option value="Collation">🍎 Collation</option>
+      </select>
+      <input class="qty-input" type="number" id="qtyInput" value="100" min="1" max="2000">
+      <span style="display:flex;align-items:center;font-size:13px;color:var(--text-muted)">g</span>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-bottom:1.5rem">
+      <button class="btn btn-primary" style="flex:1" onclick="addToJournal()">📓 Ajouter au journal</button>
+      <button class="btn btn-ghost" onclick="resetScan()">← Nouveau scan</button>
+    </div>`;
+}
+
+function nutrRowsHTML(m) {
+  const rows = [
+    {n:'Fibres',v:(m.fibres||0)+'g',p:Math.round((m.fibres||0)/30*100),c:'var(--green)'},
+    {n:'Glucides',v:(m.glucides||0)+'g',p:Math.round((m.glucides||0)/275*100),c:'var(--blue)'},
+    {n:'Lipides',v:(m.lipides||0)+'g',p:Math.round((m.lipides||0)/77*100),c:'#D85A30'},
+    {n:'Sel',v:(m.sel||0)+'g',p:Math.round((m.sel||0)/6*100),c:'var(--red)'},
+  ].map(r=>`<div class="nutr-row"><span class="nutr-name">${r.n}</span><div class="nutr-bar-wrap"><div class="nutr-bar" style="width:${Math.min(r.p,100)}%;background:${r.c}"></div></div><span class="nutr-val">${r.v}</span></div>`).join('');
+  return `<div class="card"><div class="card-header">📊 Valeurs nutritionnelles</div><div class="card-body">${rows}</div></div>`;
+}
+
+function vitMinerHTML(d) {
+  const vits = (d.vitamines||[]).map(v=>`<div class="vit-pill"><span>${v.nom}</span><span class="vit-pct">${v.apport_journalier_pct}%</span></div>`).join('');
+  const mins = (d.mineraux||[]).map(v=>`<div class="vit-pill"><span>${v.nom}</span><span class="vit-pct">${v.apport_journalier_pct}%</span></div>`).join('');
+  if (!vits && !mins) return '';
+  return `<div class="card"><div class="card-header">💊 Vitamines & Minéraux <span style="font-size:10px;color:var(--text-muted);font-weight:400">% apports journaliers</span></div><div class="card-body">${vits?`<div style="font-size:11px;color:var(--text-muted);margin-bottom:.5rem;font-weight:500">VITAMINES</div><div class="vit-grid" style="margin-bottom:.75rem">${vits}</div>`:''}${mins?`<div style="font-size:11px;color:var(--text-muted);margin-bottom:.5rem;font-weight:500">MINÉRAUX</div><div class="vit-grid">${mins}</div>`:''}</div></div>`;
+}
+
+function toxinesHTML(toxines) {
+  if (!toxines||!toxines.length) return `<div class="card"><div class="card-header">⚗️ Toxines & Substances</div><div class="card-body"><p style="font-size:13px;color:var(--text-muted)">Aucune substance préoccupante détectée.</p></div></div>`;
+  const rows = toxines.map(t=>{
+    const dc = t.niveau==='faible'?'dg':t.niveau==='modéré'?'da':'dr';
+    return `<div class="toxin-row"><div class="tdot ${dc}"></div><div><div class="toxin-name">${t.nom}</div><div class="toxin-desc">${t.description}</div></div></div>`;
+  }).join('');
+  return `<div class="card"><div class="card-header">⚗️ Toxines & Substances</div><div class="card-body">${rows}</div></div>`;
+}
+
+function risquesHTML(risques) {
+  if (!risques||!risques.length) return `<div class="card"><div class="card-header">⚠️ Risques & Précautions</div><div class="card-body"><p style="font-size:13px;color:var(--text-muted)">Aucun risque notable identifié.</p></div></div>`;
+  const rows = risques.map(r=>{
+    const rc = r.niveau==='faible'?'rl':r.niveau==='modéré'?'rm':'rh';
+    const rl = r.niveau==='faible'?'FAIBLE':r.niveau==='modéré'?'MODÉRÉ':'ÉLEVÉ';
+    const ico = r.niveau==='élevé'?'🔴':r.niveau==='modéré'?'🟡':'🟢';
+    return `<div class="risk-row"><div>${ico}</div><div><div class="rlvl ${rc}">${rl}</div><div class="risk-title">${r.titre}</div><div class="risk-desc">${r.description}</div></div></div>`;
+  }).join('');
+  return `<div class="card"><div class="card-header">⚠️ Risques & Précautions</div><div class="card-body">${rows}</div></div>`;
+}
+
+function conseilsHTML(conseils) {
+  if (!conseils||!conseils.length) return '';
+  const items = conseils.map(c=>`<li><span class="cbullet">→</span>${c}</li>`).join('');
+  return `<div class="card"><div class="card-header">💡 Conseils</div><div class="card-body"><ul class="conseils-list">${items}</ul></div></div>`;
+}
+
+function resetScan() {
+  currentResult = null; photoBase64 = null;
+  document.getElementById('scanResults').style.display = 'none';
+  document.getElementById('scanResults').innerHTML = '';
+  document.getElementById('scanCard').style.display = 'block';
+  clearPhoto();
+  document.getElementById('barcodeInput').value = '';
+  document.getElementById('foodTextInput').value = '';
+}
+
+// ===== JOURNAL =====
+function addToJournal() {
+  if (!currentResult) return;
+  const meal = document.getElementById('mealSelect').value;
+  const qty = parseFloat(document.getElementById('qtyInput').value) || 100;
+  const ratio = qty / 100;
+  const m = currentResult.macros || {};
+  const entry = {
+    id: Date.now(),
+    nom: currentResult.nom,
+    emoji: currentResult.emoji,
+    score: currentResult.score_sante,
+    meal,
+    qty,
+    cal: Math.round((m.calories||0)*ratio),
+    pro: Math.round((m.proteines||0)*ratio*10)/10,
+    glu: Math.round((m.glucides||0)*ratio*10)/10,
+    lip: Math.round((m.lipides||0)*ratio*10)/10,
+    fib: Math.round((m.fibres||0)*ratio*10)/10,
+    sel: Math.round((m.sel||0)*ratio*10)/10,
+    date: todayKey()
+  };
+  if (!state.journal[todayKey()]) state.journal[todayKey()] = [];
+  state.journal[todayKey()].push(entry);
+  // feedback
+  const btn = event.currentTarget;
+  btn.textContent = '✓ Ajouté !';
+  btn.style.background = '#639922';
+  setTimeout(()=>{ btn.textContent = '📓 Ajouter au journal'; btn.style.background = ''; }, 1500);
+}
+
+function changeDay(d) {
+  const date = new Date(currentDay);
+  date.setDate(date.getDate() + d);
+  currentDay = date.toISOString().slice(0,10);
+  renderJournal();
+}
+
+function renderJournal() {
+  const label = document.getElementById('journalDateLabel');
+  const date = new Date(currentDay + 'T12:00:00');
+  const today = todayKey();
+  if (currentDay === today) label.textContent = "Aujourd'hui";
+  else if (currentDay === new Date(Date.now()-86400000).toISOString().slice(0,10)) label.textContent = 'Hier';
+  else label.textContent = date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+  const entries = state.journal[currentDay] || [];
+  const totals = {cal:0,pro:0,glu:0,lip:0,fib:0,sel:0};
+  entries.forEach(e=>{totals.cal+=e.cal;totals.pro+=e.pro;totals.glu+=e.glu;totals.lip+=e.lip;totals.fib+=e.fib||0;totals.sel+=e.sel||0});
+
+  const obj = state.objectives;
+  const bars = [
+    {k:'cal',label:'Calories',unit:'kcal',val:totals.cal,obj:obj.cal,c:'var(--amber)'},
+    {k:'pro',label:'Protéines',unit:'g',val:totals.pro,obj:obj.pro,c:'var(--green)'},
+    {k:'glu',label:'Glucides',unit:'g',val:totals.glu,obj:obj.glu,c:'var(--blue)'},
+    {k:'lip',label:'Lipides',unit:'g',val:totals.lip,obj:obj.lip,c:'#D85A30'},
+  ];
+  document.getElementById('objBars').innerHTML = bars.map(b=>{
+    const pct = b.obj ? Math.min(Math.round(b.val/b.obj*100),100) : 0;
+    const over = b.obj && b.val > b.obj;
+    return `<div class="obj-row">
+      <span class="obj-label">${b.label}</span>
+      <div class="obj-track"><div class="obj-fill" style="width:${pct}%;background:${over?'var(--red)':b.c}"></div></div>
+      <span class="obj-nums ${over?'obj-over':''}">${Math.round(b.val)} / ${b.obj} ${b.unit}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('dailyTotals').innerHTML = `
+    <div class="total-card"><div class="total-val mc-cal">${Math.round(totals.cal)}</div><div class="total-label">kcal</div></div>
+    <div class="total-card"><div class="total-val mc-pro">${totals.pro.toFixed(1)}g</div><div class="total-label">Protéines</div></div>
+    <div class="total-card"><div class="total-val mc-glu">${totals.glu.toFixed(1)}g</div><div class="total-label">Glucides</div></div>
+    <div class="total-card"><div class="total-val mc-lip">${totals.lip.toFixed(1)}g</div><div class="total-label">Lipides</div></div>`;
+
+  const meals = ['Petit-déjeuner','Déjeuner','Dîner','Collation'];
+  const mealIcons = {'Petit-déjeuner':'🌅','Déjeuner':'☀️','Dîner':'🌙','Collation':'🍎'};
+  let html = '';
+  meals.forEach(meal=>{
+    const mEntries = entries.filter(e=>e.meal===meal);
+    if (!mEntries.length) return;
+    const mCal = mEntries.reduce((s,e)=>s+e.cal,0);
+    html += `<div class="meal-section"><div class="meal-title">${mealIcons[meal]||''} ${meal} <span style="font-weight:400;opacity:.7">— ${Math.round(mCal)} kcal</span></div>`;
+    mEntries.forEach(e=>{
+      html += `<div class="journal-entry">
+        <div class="je-emoji">${e.emoji||'🍽️'}</div>
+        <div><div class="je-name">${e.nom}</div><div class="je-meta">${e.qty}g — P:${e.pro}g G:${e.glu}g L:${e.lip}g</div></div>
+        <div class="je-cal">${e.cal} kcal</div>
+        <button class="je-del" onclick="deleteEntry(${e.id})">✕</button>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  if (!entries.length) html = `<div class="empty-state"><div class="empty-icon">🍽️</div>Aucun aliment enregistré.<br>Analysez un aliment et ajoutez-le au journal.</div>`;
+  document.getElementById('journalMeals').innerHTML = html;
+}
+
+function deleteEntry(id) {
+  state.journal[currentDay] = (state.journal[currentDay]||[]).filter(e=>e.id!==id);
+  renderJournal();
+}
+
+// ===== OBJECTIVES =====
+function loadObjectivesForm() {
+  const o = state.objectives;
+  document.getElementById('obj-cal').value = o.cal;
+  document.getElementById('obj-pro').value = o.pro;
+  document.getElementById('obj-glu').value = o.glu;
+  document.getElementById('obj-lip').value = o.lip;
+  document.getElementById('obj-fib').value = o.fib;
+  document.getElementById('obj-sel').value = o.sel;
+}
+function saveObjectives() {
+  state.objectives = {
+    cal: +document.getElementById('obj-cal').value||2000,
+    pro: +document.getElementById('obj-pro').value||60,
+    glu: +document.getElementById('obj-glu').value||250,
+    lip: +document.getElementById('obj-lip').value||70,
+    fib: +document.getElementById('obj-fib').value||30,
+    sel: +document.getElementById('obj-sel').value||6,
+  };
+  const msg = document.getElementById('obj-saved-msg');
+  msg.style.display = 'block';
+  setTimeout(()=>msg.style.display='none', 2000);
+}
+
+// ===== HISTORY =====
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!state.history.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🕐</div>Aucun aliment analysé.<br>Commencez par scanner un aliment.</div>`;
+    return;
+  }
+  el.innerHTML = state.history.map((d,i)=>{
+    const sc = d.score_sante||'?';
+    const scColor = {A:'var(--green)',B:'#639922',C:'var(--amber)',D:'#D85A30',E:'var(--red)'}[sc]||'var(--text-muted)';
+    const date = new Date(d.analysedAt);
+    const dateStr = date.toLocaleDateString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<div class="hist-item" onclick="showHistDetail(${i})">
+      <div class="hist-emoji">${d.emoji||'🍽️'}</div>
+      <div class="hist-info">
+        <div class="hist-name">${d.nom||'Aliment'}</div>
+        <div class="hist-date">${dateStr} — ${Math.round((d.macros||{}).calories||0)} kcal</div>
+      </div>
+      <div class="hist-score" style="color:${scColor}">${sc}</div>
+    </div>`;
+  }).join('');
+}
+
+function showHistDetail(i) {
+  const d = state.history[i];
+  currentResult = d;
+  goPage('scan');
+  document.querySelectorAll('.nav-tab')[0].classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,j)=>{ if(j!==0)t.classList.remove('active'); });
+  showScanResults(d);
+}
+
+// ===== COMPARE =====
+function pickCompare(slot) {
+  comparePicking = slot;
+  document.getElementById('compareSearch').value = '';
+  const picker = document.getElementById('compareHistPicker');
+  if (!state.history.length) { picker.innerHTML = '<div style="font-size:13px;color:var(--text-muted)">Aucun historique disponible.</div>'; }
+  else {
+    picker.innerHTML = state.history.slice(0,10).map((d,i)=>`
+      <div class="hist-item" onclick="selectFromHist(${i})" style="margin-bottom:.4rem">
+        <div class="hist-emoji" style="font-size:1.2rem">${d.emoji||'🍽️'}</div>
+        <div class="hist-info"><div class="hist-name" style="font-size:13px">${d.nom}</div><div class="hist-date">${Math.round((d.macros||{}).calories||0)} kcal</div></div>
+      </div>`).join('');
+  }
+  const modal = document.getElementById('compareModal');
+  modal.style.display = 'flex';
+}
+function closeCompareModal() {
+  document.getElementById('compareModal').style.display = 'none';
+  comparePicking = null;
+}
+function selectFromHist(i) {
+  const d = state.history[i];
+  if (comparePicking === 'A') state.compareA = d;
+  else state.compareB = d;
+  closeCompareModal();
+  renderCompare();
+}
+async function analyseForCompare() {
+  const food = document.getElementById('compareSearch').value.trim();
+  if (!food) return;
+  const btn = event.currentTarget;
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    const d = await callClaude([{role:'user',content:`Aliment: "${food}". Donne l'analyse nutritionnelle complète.`}]);
+    d.analysedAt = new Date().toISOString();
+    state.history.unshift(d);
+    if (comparePicking === 'A') state.compareA = d;
+    else state.compareB = d;
+    closeCompareModal();
+    renderCompare();
+  } catch(e) { alert('Erreur: ' + e.message); }
+  btn.textContent = 'Analyser'; btn.disabled = false;
+}
+
+function renderCompare() {
+  const A = state.compareA, B = state.compareB;
+  // slots
+  ['A','B'].forEach(s=>{
+    const d = s==='A'?A:B;
+    const el = document.getElementById('cslot-'+s);
+    if (d) {
+      el.className = 'compare-slot filled';
+      el.onclick = null;
+      el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:.4rem">
+        <span style="font-size:1.6rem">${d.emoji||'🍽️'}</span>
+        <div><div class="cslot-name">${d.nom}</div><div class="cslot-sub">${d.portion||'100g'} — Score ${d.score_sante||'?'}</div></div>
+      </div>
+      <button class="cslot-clear" onclick="clearCompare('${s}')">✕ Changer</button>`;
+    } else {
+      el.className = 'compare-slot';
+      el.onclick = ()=>pickCompare(s);
+      el.innerHTML = `<div style="font-size:2rem">🍽️</div><div style="font-size:13px;color:var(--text-muted)">Cliquez pour choisir</div><div style="font-size:11px;color:var(--text-muted)">aliment ${s}</div>`;
+    }
+  });
+
+  const res = document.getElementById('compareResults');
+  if (!A || !B) { res.innerHTML = ''; return; }
+
+  const mA = A.macros||{}, mB = B.macros||{};
+  const rows = [
+    {label:'Calories',unit:'kcal',a:Math.round(mA.calories||0),b:Math.round(mB.calories||0),lower:true},
+    {label:'Protéines',unit:'g',a:+(mA.proteines||0),b:+(mB.proteines||0),lower:false},
+    {label:'Glucides',unit:'g',a:+(mA.glucides||0),b:+(mB.glucides||0),lower:true},
+    {label:'Lipides',unit:'g',a:+(mA.lipides||0),b:+(mB.lipides||0),lower:true},
+    {label:'Fibres',unit:'g',a:+(mA.fibres||0),b:+(mB.fibres||0),lower:false},
+    {label:'Sel',unit:'g',a:+(mA.sel||0),b:+(mB.sel||0),lower:true},
+  ];
+
+  const trs = rows.map(r=>{
+    let aClass='', bClass='';
+    if (r.a !== r.b) {
+      const aBetter = r.lower ? r.a < r.b : r.a > r.b;
+      aClass = aBetter ? 'winner' : 'loser';
+      bClass = aBetter ? 'loser' : 'winner';
+    }
+    return `<tr>
+      <td class="${aClass}">${r.a} ${r.unit}</td>
+      <td style="color:var(--text-muted);font-size:12px;text-align:center">${r.label}</td>
+      <td class="${bClass}" style="text-align:right">${r.b} ${r.unit}</td>
+    </tr>`;
+  }).join('');
+
+  const scScore = {A:5,B:4,C:3,D:2,E:1};
+  const scA = scScore[A.score_sante]||3, scB = scScore[B.score_sante]||3;
+  const winner = scA>scB ? A.nom : scB>scA ? B.nom : null;
+
+  res.innerHTML = `
+    <div class="card">
+      <div class="card-header">⚖️ Comparaison nutritionnelle <span style="font-size:10px;font-weight:400;color:var(--text-muted)">pour 100g</span></div>
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.75rem;font-size:12px;font-weight:600">
+          <span>${A.emoji||''} ${A.nom}</span><span>${B.nom} ${B.emoji||''}</span>
+        </div>
+        <table class="compare-table"><tbody>${trs}</tbody></table>
+        ${winner?`<div style="margin-top:1rem;padding:.75rem;background:var(--green-light);border-radius:var(--radius-sm);font-size:13px;color:var(--green);text-align:center">🏆 <strong>${winner}</strong> a le meilleur Nutri-Score (${winner===A.nom?A.score_sante:B.score_sante})</div>`:'<div style="margin-top:1rem;padding:.75rem;background:var(--gray-light);border-radius:var(--radius-sm);font-size:13px;color:var(--text-muted);text-align:center">⚖️ Nutri-Score équivalent pour les deux aliments</div>'}
+      </div>
+    </div>`;
+}
+
+function clearCompare(s) {
+  if (s==='A') state.compareA = null; else state.compareB = null;
+  renderCompare();
+}
+
+// ===== INIT =====
+renderJournal();
+loadObjectivesForm();
+
+// ===== PWA SETUP =====
+// Inline manifest via blob
+const manifest = {
+  name: "NutriScan Pro",
+  short_name: "NutriScan",
+  description: "Analyseur nutritionnel IA",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#FAFAF8",
+  theme_color: "#1D9E75",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231D9E75'/%3E%3Ctext y='130' x='50%25' text-anchor='middle' font-size='110'%3E%F0%9F%A5%A6%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%231D9E75'/%3E%3Ctext y='360' x='50%25' text-anchor='middle' font-size='300'%3E%F0%9F%A5%A6%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(manifestBlob);
+document.getElementById('manifestLink').href = manifestURL;
+
+// Apple touch icon SVG
+const iconSVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231D9E75'/%3E%3Ctext y='125' x='50%25' text-anchor='middle' font-size='100'%3E%F0%9F%A5%A6%3C/text%3E%3C/svg%3E";
+document.getElementById('appleIcon').href = iconSVG;
+
+// Service Worker inline
+const swCode = `
+self.addEventListener('install', e => { self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(clients.claim()); });
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).catch(() => new Response('Offline', {status: 503})));
+});
+`;
+if ('serviceWorker' in navigator) {
+  const swBlob = new Blob([swCode], {type:'application/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+
+// PWA install prompt
+let deferredPrompt = null;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+if (!isStandalone) {
+  if (isIOS) {
+    // Show iOS guide after 3s
+    setTimeout(() => { document.getElementById('iosGuide').style.display = 'block'; }, 3000);
+  } else {
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      setTimeout(() => { document.getElementById('pwaBanner').style.display = 'block'; }, 2000);
+    });
+  }
+}
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('pwaBanner').style.display = 'none';
+  });
+}
+function dismissBanner() {
+  document.getElementById('pwaBanner').style.display = 'none';
+}
+
+
+// ===== CAMERA BARCODE SCANNER =====
+let cameraStream = null;
+let codeReader = null;
+let scanningActive = false;
+
+async function startCamera() {
+  const wrap = document.getElementById('cameraPreviewWrap');
+  const btn = document.getElementById('startCameraBtn');
+  const video = document.getElementById('cameraVideo');
+  const status = document.getElementById('cameraStatus');
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert('Votre navigateur ne supporte pas la camera. Utilisez Chrome ou Safari sur mobile.');
+    return;
+  }
+
+  btn.textContent = 'Demarrage...';
+  btn.disabled = true;
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    video.srcObject = cameraStream;
+    await video.play();
+    wrap.style.display = 'block';
+    btn.style.display = 'none';
+    scanningActive = true;
+    status.textContent = 'Pointez vers le code-barres...';
+
+    // Try ZXing if available
+    if (typeof ZXing !== 'undefined') {
+      startZXingScan(video, status);
+    } else {
+      // Fallback: manual capture
+      status.textContent = 'Appuyez sur la video pour capturer';
+      video.addEventListener('click', captureFrame, { once: false });
+    }
+  } catch(e) {
+    btn.textContent = '📷 Scanner avec la camera';
+    btn.disabled = false;
+    if (e.name === 'NotAllowedError') {
+      alert('Acces a la camera refuse. Autorisez la camera dans les parametres de votre navigateur.');
+    } else {
+      alert('Impossible d\'acceder a la camera: ' + e.message);
+    }
+  }
+}
+
+function startZXingScan(video, status) {
+  try {
+    codeReader = new ZXing.BrowserMultiFormatReader();
+    codeReader.decodeFromVideoElement(video, (result, err) => {
+      if (!scanningActive) return;
+      if (result) {
+        const code = result.getText();
+        stopCamera();
+        document.getElementById('barcodeInput').value = code;
+        status && (status.textContent = 'Code detecte: ' + code);
+        analyseFromBarcode();
+      }
+    });
+  } catch(e) {
+    console.warn('ZXing scan error:', e);
+  }
+}
+
+async function captureFrame() {
+  const video = document.getElementById('cameraVideo');
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  stopCamera();
+  // Use the image as a photo analysis
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+  photoBase64 = dataUrl.split(',')[1];
+  document.getElementById('cameraStatus') && (document.getElementById('cameraStatus').textContent = 'Analyse en cours...');
+  showLoading('Analyse du produit scanne...');
+  try {
+    const d = await callClaude([{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:'image/jpeg',data:photoBase64}},
+      {type:'text',text:'Identifie ce produit alimentaire depuis la photo (cherche le code-barres ou le packaging) et donne son analyse nutritionnelle complete.'}
+    ]}]);
+    finalizeResult(d);
+  } catch(e) { showScanError(e.message); }
+}
+
+function stopCamera() {
+  scanningActive = false;
+  if (codeReader) { try { codeReader.reset(); } catch(e){} codeReader = null; }
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+  const video = document.getElementById('cameraVideo');
+  if (video) { video.srcObject = null; video.removeEventListener('click', captureFrame); }
+  const wrap = document.getElementById('cameraPreviewWrap');
+  if (wrap) wrap.style.display = 'none';
+  const btn = document.getElementById('startCameraBtn');
+  if (btn) { btn.style.display = 'flex'; btn.textContent = '📷 Scanner avec la camera'; btn.disabled = false; }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js" onload="console.log('ZXing loaded')"></script>
+
+<!-- PWA INSTALL BANNER (Android/Desktop) -->
+<div class="pwa-banner" id="pwaBanner">
+  <div class="pwa-banner-inner">
+    <div class="pwa-banner-icon">🥦</div>
+    <div class="pwa-banner-text">
+      <div class="pwa-banner-title">Installer NutriScan Pro</div>
+      <div class="pwa-banner-sub">Ajoutez l'app sur votre écran d'accueil</div>
+    </div>
+    <div class="pwa-banner-btns">
+      <button class="pwa-install-btn" onclick="installPWA()">Installer</button>
+      <button class="pwa-dismiss-btn" onclick="dismissBanner()">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- iOS INSTALL GUIDE -->
+<div class="ios-guide" id="iosGuide">
+  <div class="ios-guide-inner">
+    <div class="ios-guide-title">
+      <span>📲 Installer sur iPhone</span>
+      <button onclick="document.getElementById('iosGuide').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-muted)">✕</button>
+    </div>
+    <ul class="ios-steps">
+      <li><span class="step-num">1</span> Appuyez sur le bouton <strong>Partager</strong> (carré avec flèche ↑) en bas de Safari</li>
+      <li><span class="step-num">2</span> Faites défiler et appuyez sur <strong>"Sur l'écran d'accueil"</strong></li>
+      <li><span class="step-num">3</span> Appuyez sur <strong>"Ajouter"</strong> en haut à droite</li>
+      <li><span class="step-num">4</span> NutriScan apparaîtra comme une vraie app 🎉</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
